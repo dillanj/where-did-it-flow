@@ -43,8 +43,9 @@ export class Event<T = void> extends BaseEvent<T> {
   }
 
   private _processNextEvent() {
-    if (this._eventQueue.length > 0) {
-      const value = this._eventQueue[0];
+    const next = this._eventQueue.values().next();
+    if (!next.done) {
+      const value = next.value;
       this._notify(value);
     }
   }

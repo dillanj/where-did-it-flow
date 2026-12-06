@@ -51,7 +51,7 @@ export class Runner<T = void> extends Signal<T> implements IRunner<T> {
    * Gets the broadcast interface for the runner.
    * @returns {IRunnerBroadcast<T>} The broadcast interface for subscribing to value changes
    */
-  get broadcast(): IRunnerBroadcast<T> {
+  override get broadcast(): IRunnerBroadcast<T> {
     return this;
   }
 
@@ -280,7 +280,7 @@ export class Runner<T = void> extends Signal<T> implements IRunner<T> {
    * Sets the current value of the runner.
    * @param {T} value - The new value to set
    */
-  set(value: T) {
+  override set(value: T) {
     const status = this._state.get().status;
 
     if (status === Status.PENDING) {
@@ -331,7 +331,7 @@ export class Runner<T = void> extends Signal<T> implements IRunner<T> {
   /**
    * Disposes of the runner and its resources.
    */
-  dispose(): void {
+  override dispose(): void {
     super.dispose();
     this._state.dispose();
   }

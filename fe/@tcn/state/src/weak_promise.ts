@@ -163,14 +163,14 @@ export class WeakPromise<T> extends Promise<T> implements IWeakPromise<T> {
    * Creates a WeakPromise that resolves with no value.
    * @returns A WeakPromise that resolves with void
    */
-  static resolve(): WeakPromise<void>;
+  static override resolve(): WeakPromise<void>;
   /**
    * Creates a WeakPromise that resolves with the given value.
    * @param value - The value to resolve with
    * @returns A WeakPromise that resolves with the given value
    */
-  static resolve<T>(value: T | PromiseLike<T>): WeakPromise<T>;
-  static resolve<T>(value?: unknown): WeakPromise<void> | WeakPromise<T> {
+  static override resolve<T>(value: T | PromiseLike<T>): WeakPromise<T>;
+  static override resolve<T>(value?: unknown): WeakPromise<void> | WeakPromise<T> {
     const isPromiseLike = value && typeof (value as any).then === 'function';
 
     if (isPromiseLike) {
@@ -191,7 +191,7 @@ export class WeakPromise<T> extends Promise<T> implements IWeakPromise<T> {
    * @param reason - The reason for rejection
    * @returns A WeakPromise that rejects with the given reason
    */
-  static reject<T = never>(reason?: any): WeakPromise<T> {
+  static override reject<T = never>(reason?: any): WeakPromise<T> {
     return new WeakPromise((_resolve, reject) => {
       reject(reason);
       return noop;
