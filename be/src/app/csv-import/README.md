@@ -48,5 +48,4 @@ insert and one invalid row. On the second upload, the preview showed $0 inflow,
 $0 outflow, and three duplicates. Confirmation skipped the three duplicates;
 the account retained three transactions with $75.10 net.
 
-This records a manual browser smoke check; the API regression above is an
-automated test and is separate from this browser check.
+A one-off Playwright run drove Chrome through the visible controls. The committed Vitest regression exercises the same workflow at the HTTP boundary.
