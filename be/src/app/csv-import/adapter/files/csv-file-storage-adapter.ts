@@ -13,12 +13,12 @@ const sanitizeFileName = (fileName: string) => {
   return `${fileName}.csv`
 }
 
-export const createCsvFileStorageAdapter = (): CsvFileStoragePort => {
+export const createCsvFileStorageAdapter = (workspaceRoot = '.'): CsvFileStoragePort => {
   return {
     store: (input) => {
       const safeFileName = sanitizeFileName(input.fileName)
       const relativePath = join('data', 'uploads', input.accountId, `${input.uploadId}-${safeFileName}`)
-      const absolutePath = resolveFromWorkspace(relativePath)
+      const absolutePath = resolveFromWorkspace(workspaceRoot, relativePath)
 
       mkdirSync(dirname(absolutePath), { recursive: true })
       writeFileSync(absolutePath, input.fileBuffer)
@@ -28,13 +28,13 @@ export const createCsvFileStorageAdapter = (): CsvFileStoragePort => {
       }
     },
     read: (storedFilePath) => {
-      const absolutePath = resolveFromWorkspace(storedFilePath)
+      const absolutePath = resolveFromWorkspace(workspaceRoot, storedFilePath)
       const buffer = readFileSync(absolutePath)
 
       return buffer.toString('utf8')
     },
     delete: (storedFilePath) => {
-      const absolutePath = resolveFromWorkspace(storedFilePath)
+      const absolutePath = resolveFromWorkspace(workspaceRoot, storedFilePath)
 
       try {
         unlinkSync(absolutePath)

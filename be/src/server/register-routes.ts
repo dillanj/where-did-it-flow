@@ -5,12 +5,14 @@ import { createRegisterAppRoutes } from '../app/register-app-routes'
 export type RegisterRoutesInput = {
   app: FastifyInstance
   databaseClient: DatabaseClient
+  workspaceRoot?: string
 }
 
 export const registerRoutes = async (input: RegisterRoutesInput) => {
   await input.app.register(
     createRegisterAppRoutes({
-      databaseClient: input.databaseClient
+      databaseClient: input.databaseClient,
+      workspaceRoot: input.workspaceRoot
     })
   )
 }

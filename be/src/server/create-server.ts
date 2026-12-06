@@ -6,6 +6,7 @@ import { registerRoutes } from './register-routes'
 
 export type CreateServerInput = {
   databaseClient: DatabaseClient
+  workspaceRoot?: string
 }
 
 export const createServer = async (
@@ -63,7 +64,8 @@ export const createServer = async (
 
   await registerRoutes({
     app,
-    databaseClient: input.databaseClient
+    databaseClient: input.databaseClient,
+    workspaceRoot: input.workspaceRoot
   })
 
   return app

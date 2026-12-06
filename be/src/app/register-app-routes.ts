@@ -17,6 +17,7 @@ import { createAppBootstrapService } from './app-bootstrap/service/app-bootstrap
 
 export type CreateRegisterAppRoutesInput = {
   databaseClient: DatabaseClient
+  workspaceRoot?: string
 }
 
 export const createRegisterAppRoutes = (
@@ -59,7 +60,7 @@ export const createRegisterAppRoutes = (
 
     const csvImportService = new CsvImportService({
       repository: createCsvImportRepository(input.databaseClient),
-      fileStorage: createCsvFileStorageAdapter(),
+      fileStorage: createCsvFileStorageAdapter(input.workspaceRoot),
       csvParser: createCsvParserAdapter(),
       categoryRulesRepository
     })
