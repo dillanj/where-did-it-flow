@@ -75,12 +75,11 @@ export const App = () => {
       <section className='panel app-loading-panel'>
         <header className='panel-header'>
           <h2>{isInitializing ? 'Loading app' : 'App loading paused'}</h2>
-          <span>Root presenter</span>
         </header>
         {errorMessage ? (
           <p className='status error'>{errorMessage}</p>
         ) : (
-          <p className='status'>Preparing accounts and import workspace.</p>
+          <p className='status'>Loading accounts.</p>
         )}
       </section>
     </main>

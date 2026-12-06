@@ -1,4 +1,4 @@
-import { derive, type DerivedSignal } from '@tcn/state'
+import { derive, Signal, Status, type DerivedSignal } from '@tcn/state'
 import type { AppDomain } from '../domain/app-domain'
 import { AccountsPresenter } from '../accounts/presenter/accounts-presenter'
 import { CategoryRulesPresenter } from '../category-rules/presenter/category-rules-presenter'
@@ -6,9 +6,9 @@ import { CsvImportPresenter } from '../csv-import/presenter/csv-import-presenter
 import type { AccountType } from '../accounts/domain/domain-model'
 import type { ColumnMapping } from '../csv-import/domain/domain-model'
 
-const isPending = (status: string) => {
-  return status === 'PENDING'
-}
+import { createDashboardPresenter, type DashboardPresenter } from '../dashboard/presenter/dashboard-presenter'
+
+type Workspace = 'dashboard' | 'import'
 
 export class AppPresenter {
   private readonly _domain: AppDomain
@@ -17,9 +17,13 @@ export class AppPresenter {
   readonly accountsPresenter: AccountsPresenter
   readonly categoryRulesPresenter: CategoryRulesPresenter
   readonly csvImportPresenter: CsvImportPresenter
+  readonly dashboardPresenter: DashboardPresenter
+
+  private readonly _workspace = new Signal<Workspace>('dashboard')
 
   private readonly _isInitializing: DerivedSignal<boolean>
   private readonly _errorMessage: DerivedSignal<string | null>
+  private readonly _importInitializationFailed: DerivedSignal<boolean>
 
   constructor(input: { domain: AppDomain }) {
     this._domain = input.domain
@@ -29,6 +33,7 @@ export class AppPresenter {
     this.categoryRulesPresenter = new CategoryRulesPresenter({
       domain: this._domain.categoryRulesDomain
     })
+    this.dashboardPresenter = createDashboardPresenter(this._domain.dashboardDomain)
     this.csvImportPresenter = new CsvImportPresenter({
       domain: this._domain.csvImportDomain,
       accountsPresenter: this.accountsPresenter,
@@ -43,16 +48,22 @@ export class AppPresenter {
     })
 
     this._isInitializing = derive(this._domain.initializeRunner.stateBroadcast, (runnerState) => {
-      return isPending(runnerState.status)
+      return runnerState.status === Status.PENDING
     })
 
     this._errorMessage = derive(this._domain.initializeRunner.stateBroadcast, (runnerState) => {
       return runnerState.error?.message ?? null
     })
+    this._importInitializationFailed = derive(this._domain.initializeImportRunner.stateBroadcast, (runnerState) => {
+      return runnerState.status === Status.ERROR
+    })
   }
 
   get broadcasts() {
     return {
+      workspace: this._workspace.broadcast,
+      hasInitializedImport: this._domain.hasInitializedImport.broadcast,
+      importInitializationFailed: this._importInitializationFailed.broadcast,
       hasInitialized: this._domain.hasInitialized.broadcast,
       isInitializing: this._isInitializing.broadcast,
       errorMessage: this._errorMessage.broadcast,
@@ -74,6 +85,19 @@ export class AppPresenter {
       return
     }
   }
+
+  selectWorkspace = (workspace: Workspace) => {
+    if (workspace === this._workspace.get()) {
+      return
+    }
+
+    this._workspace.set(workspace)
+    if (workspace === 'dashboard') {
+      void this._domain.dashboardDomain.refresh()
+    }
+  }
+
+  retryImportInitialization = () => this._domain.initializeImport()
 
   createAccount = async (input: { name: string; type: AccountType }) => {
     await this._domain.createAccount(input)
@@ -118,6 +142,9 @@ export class AppPresenter {
   dispose = () => {
     this._isInitializing.dispose()
     this._errorMessage.dispose()
+    this._importInitializationFailed.dispose()
+    this._workspace.dispose()
+    this.dashboardPresenter.dispose()
     this.csvImportPresenter.dispose()
     this.categoryRulesPresenter.dispose()
     this.accountsPresenter.dispose()

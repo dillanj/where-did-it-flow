@@ -504,3 +504,86 @@ button.accent {
     grid-template-columns: 1fr;
   }
 }
+
+.actions.workspace-nav {
+  margin-bottom: 1rem;
+}
+
+.dashboard h1,
+.dashboard h2 {
+  margin: 0 0 0.9rem;
+}
+
+.dashboard h2 {
+  font-size: 1.02rem;
+}
+
+.dashboard-filters input[type="month"] {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
+  padding: 0.6rem 0.7rem;
+}
+
+.dashboard-filters .toggle-row {
+  display: flex;
+  align-self: end;
+  min-height: 2.5rem;
+}
+
+.dashboard-totals {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+
+.dashboard-totals div {
+  padding: 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.dashboard-totals dt {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+.dashboard-totals dd {
+  margin: 0.2rem 0 0;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-breakdown {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.dashboard-breakdown th,
+.dashboard-breakdown td {
+  padding: 0.55rem;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-breakdown th:first-child {
+  text-align: left;
+}
+
+.dashboard-breakdown thead {
+  background: var(--surface-2);
+}
+
+.workspace-nav button:focus-visible,
+.dashboard :is(button, input, select):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .dashboard-filters input[type="month"] {
+    color-scheme: dark;
+  }
+}
