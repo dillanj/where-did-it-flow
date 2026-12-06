@@ -34,7 +34,7 @@ export class DerivedSignal<TValue> extends Signal<TValue> {
     }
   }
 
-  dispose() {
+  override dispose() {
     super.dispose();
     this._subscriptions.forEach((subscription) => subscription.unsubscribe());
   }

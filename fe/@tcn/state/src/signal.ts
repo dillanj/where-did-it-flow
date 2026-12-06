@@ -135,8 +135,9 @@ export class Signal<T> implements ISignal<T> {
   }
 
   private _processNextValue() {
-    if (this._valueQueue.length > 0) {
-      const value = this._valueQueue[0];
+    const next = this._valueQueue.values().next();
+    if (!next.done) {
+      const value = next.value;
 
       this._value = value;
       this._version++;
