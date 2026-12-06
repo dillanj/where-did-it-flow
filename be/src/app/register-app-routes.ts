@@ -10,6 +10,9 @@ import { createCsvImportRoutes } from './csv-import/adapter/http/csv-import-rout
 import { createCsvParserAdapter } from './csv-import/adapter/parsing/csv-parser-adapter'
 import { createCsvImportRepository } from './csv-import/adapter/sqlite/csv-import-repository'
 import { CsvImportService } from './csv-import/service/csv-import-service'
+import { createDashboardRoutes } from './dashboard/adapter/http/dashboard-routes'
+import { createDashboardRepository } from './dashboard/adapter/sqlite/dashboard-repository'
+import { createDashboardService } from './dashboard/service/dashboard-service'
 import type { DatabaseClient } from '../db/connection'
 import { createBootstrapRoutes } from './app-bootstrap/adapter/http/bootstrap-routes'
 import { createAppBootstrapRepository } from './app-bootstrap/adapter/sqlite/app-bootstrap-repository'
@@ -57,6 +60,9 @@ export const createRegisterAppRoutes = (
         service: categoryRulesService
       })
     )
+
+    const dashboardRepository = createDashboardRepository(input.databaseClient)
+    await fastify.register(createDashboardRoutes(createDashboardService(dashboardRepository)))
 
     const csvImportService = new CsvImportService({
       repository: createCsvImportRepository(input.databaseClient),

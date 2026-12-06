@@ -131,16 +131,23 @@ type CreateCategoryRuleRequest = {
 GET /api/dashboard-data
 ```
 
-Query:
+Supported monthly query:
 ```ts
 type DashboardDataQuery = {
+	range: 'month'
+	year: string // four digits
+	month: string // 1–12
 	accountId?: string
-	range: 'month' | 'year' | 'all_time'
-	year?: string
-	month?: string
-	includePositiveOutflowsAsIncome: 'true' | 'false'
+	includePositiveOutflowsAsIncome?: 'true' | 'false' // defaults to 'false'
 }
 ```
+
+The endpoint reads transactions dated on or after the first day of the selected
+month and before the first day of the next month. `accountId`, when supplied,
+limits the query to that account. Existing accounts with no transactions in the
+month return a zero summary and an empty category breakdown; an unknown explicit
+account returns 404. Missing or malformed dates, unsupported ranges, and invalid
+boolean values return 400.
 
 Response:
 ```ts
@@ -151,22 +158,14 @@ type DashboardDataResponse = {
 		netTotalCents: number
 		positiveOutflowTotalCents: number
 	}
-	monthlyCashFlow: {
-		month: string
-		inflowCents: number
-		outflowCents: number
-		netCents: number
-	}[]
 	categoryBreakdown: {
-		categoryId: string
+		categoryId: string | null
 		categoryName: string
-		totalCents: number
-		transactionCount: number
-	}[]
-	topDescriptions: {
-		description: string
 		totalCents: number
 		transactionCount: number
 	}[]
 }
 ```
+
+The response contains aggregates only; it does not expose raw transactions.
+Year/all-time ranges and additional dashboard widgets are future work.
