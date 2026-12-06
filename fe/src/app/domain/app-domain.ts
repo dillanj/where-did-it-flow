@@ -4,6 +4,7 @@ import type { AccountType } from '../accounts/domain/domain-model'
 import { CategoryRulesDomain } from '../category-rules/domain/category-rules-domain'
 import { CsvImportDomain } from '../csv-import/domain/csv-import-domain'
 import type { ColumnMapping } from '../csv-import/domain/domain-model'
+import { DashboardDomain } from '../dashboard/domain/dashboard-domain'
 import { AppError } from '../shared/errors/app-error'
 import type { AppApiPort } from './domain-ports'
 
@@ -11,9 +12,14 @@ export class AppDomain {
   readonly accountsDomain: AccountsDomain
   readonly categoryRulesDomain: CategoryRulesDomain
   readonly csvImportDomain: CsvImportDomain
+  readonly dashboardDomain: DashboardDomain
+
+  private readonly _importSubscription
 
   readonly hasInitialized = new Signal(false)
   readonly initializeRunner = new Runner<void>(undefined)
+  readonly hasInitializedImport = new Signal(false)
+  readonly initializeImportRunner = new Runner<void>(undefined)
 
   constructor(input: { api: AppApiPort }) {
     this.accountsDomain = new AccountsDomain({
@@ -27,6 +33,16 @@ export class AppDomain {
     this.csvImportDomain = new CsvImportDomain({
       api: input.api.csvImportApi
     })
+
+    this.dashboardDomain = new DashboardDomain({
+      api: input.api.dashboardApi
+    })
+
+    this._importSubscription = this.csvImportDomain.mappingPreviewDomain.importResult.subscribe((result) => {
+      if (result !== null) {
+        void this.dashboardDomain.refresh()
+      }
+    })
   }
 
   initialize = async () => {
@@ -36,10 +52,23 @@ export class AppDomain {
 
     await this.initializeRunner.execute(async () => {
       this.hasInitialized.set(false)
+      void this.dashboardDomain.refresh()
       await this.accountsDomain.initialize()
+      this.hasInitialized.set(true)
+    })
+
+    await this.initializeImport()
+  }
+
+  initializeImport = async () => {
+    if (this.hasInitializedImport.get()) {
+      return
+    }
+
+    await this.initializeImportRunner.dispatch(async () => {
       await this.categoryRulesDomain.initialize()
       await this.csvImportDomain.loadByAccountId(this.accountsDomain.getSelectedAccountId())
-      this.hasInitialized.set(true)
+      this.hasInitializedImport.set(true)
     })
   }
 
@@ -83,10 +112,14 @@ export class AppDomain {
   }
 
   dispose = () => {
+    this._importSubscription.unsubscribe()
+    this.dashboardDomain.dispose()
     this.csvImportDomain.dispose()
     this.categoryRulesDomain.dispose()
     this.accountsDomain.dispose()
     this.hasInitialized.dispose()
     this.initializeRunner.dispose()
+    this.hasInitializedImport.dispose()
+    this.initializeImportRunner.dispose()
   }
 }
